@@ -1,0 +1,10 @@
+# Install PyTorch first, with a CUDA build that matches your GPU, e.g.
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128
+# On Google Colab, PyTorch is already installed.
+transformers
+datasets
+accelerate
+numpy
+pandas
+matplotlib
+tqdm

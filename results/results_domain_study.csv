@@ -1,0 +1,6 @@
+method,calibrated on,ppl wikitext,ppl geo
+W4A16 g128 AWQ-style,wikitext,29.475,53.714
+W4A4 g128 + smoothing + 1% FP16,wikitext,31.508,56.667
+W4A16 g128 AWQ-style,geo,29.937,53.309
+W4A4 g128 + smoothing + 1% FP16,geo,31.279,56.735
+W4A16 g128 RTN (no calibration),-,30.479,55.56

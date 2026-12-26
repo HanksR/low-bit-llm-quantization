@@ -1,0 +1,27 @@
+{
+  "env": {
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.27.1",
+    "datasets": "5.2.0",
+    "seed": 0,
+    "quick": false
+  },
+  "best_alpha": 0.8,
+  "alpha_sweep_val_ppl": {
+    "0.3": 205.14,
+    "0.4": 105.34,
+    "0.5": 66.18,
+    "0.6": 49.32,
+    "0.7": 44.77,
+    "0.8": 42.96,
+    "0.9": 45.16
+  },
+  "config": {
+    "group": 128,
+    "calib_seqs": 128,
+    "calib_len": 512,
+    "seqlen": 2048
+  },
+  "note": "numbers copied from the executed notebook of the first full run (local GPU, seed 0)"
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+arxiv_*.json
+*.pt
+*.safetensors
+.cache/
+
+# Spanish study copy: not published (translate/review before uploading)
+estudio_es/

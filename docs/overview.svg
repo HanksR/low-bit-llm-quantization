@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 570" width="1200" height="570" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="570" fill="#fff"/>
+
+  <text x="600" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#000">Low-bit quantization of a small language model</text>
+  <text x="600" y="68" text-anchor="middle" font-size="15" fill="#444">How many bits can the numbers inside OPT-125m lose before the model breaks, and which tricks help?</text>
+
+  <!-- box 1 -->
+  <rect x="40" y="100" width="330" height="230" fill="#f4f4f4" stroke="#000" stroke-width="1.5"/>
+  <text x="60" y="130" font-size="17" font-weight="bold" fill="#000">1. The model</text>
+  <text x="60" y="160" font-size="13" fill="#222">Weights W: fixed numbers learned in training.</text>
+  <text x="60" y="182" font-size="13" fill="#222">Activations A: numbers that flow through</text>
+  <text x="60" y="200" font-size="13" fill="#222">the network for every input text.</text>
+  <line x1="60" y1="240" x2="350" y2="240" stroke="#000" stroke-width="16" stroke-dasharray="1.5 5.94"/>
+  <text x="60" y="272" font-size="12" fill="#444">16 bits per number: a very fine ruler</text>
+  <text x="60" y="312" font-size="15" font-weight="bold" fill="#000">FP16 perplexity: 27.7</text>
+
+  <line x1="374" y1="215" x2="430" y2="215" stroke="#000" stroke-width="2.5" marker-end="url(#ah)"/>
+
+  <!-- box 2 -->
+  <rect x="435" y="100" width="330" height="230" fill="#f4f4f4" stroke="#000" stroke-width="1.5"/>
+  <text x="455" y="130" font-size="17" font-weight="bold" fill="#000">2. Round to 4 bits (16 levels)</text>
+  <text x="455" y="170" text-anchor="start" font-size="12" fill="#222">normal channels</text>
+  <text x="752" y="170" text-anchor="end" font-size="12" fill="#000" font-weight="bold">outlier channel</text>
+  <line x1="455" y1="205" x2="745" y2="205" stroke="#000" stroke-width="16" stroke-dasharray="2 17.33"/>
+  <circle cx="462" cy="205" r="4" fill="#fff" stroke="#000"/>
+  <circle cx="469" cy="205" r="4" fill="#fff" stroke="#000"/>
+  <circle cx="476" cy="205" r="4" fill="#fff" stroke="#000"/>
+  <circle cx="738" cy="205" r="8" fill="#000"/>
+  <text x="455" y="248" font-size="13" fill="#222">One outlier channel sets the step size,</text>
+  <text x="455" y="266" font-size="13" fill="#222">so the normal channels collapse onto</text>
+  <text x="455" y="284" font-size="13" fill="#222">one or two levels.</text>
+  <text x="455" y="312" font-size="15" font-weight="bold" fill="#000">Naive W4A4 perplexity: 4,835</text>
+
+  <line x1="769" y1="215" x2="825" y2="215" stroke="#000" stroke-width="2.5" marker-end="url(#ah)"/>
+
+  <!-- box 3 -->
+  <rect x="830" y="100" width="330" height="230" fill="#f4f4f4" stroke="#000" stroke-width="1.5"/>
+  <text x="850" y="130" font-size="17" font-weight="bold" fill="#000">3. Tricks that bring it back</text>
+  <rect x="852" y="153" width="7" height="7" fill="#000"/><text x="868" y="161" font-size="13" fill="#222">Groups of 128 values share one scale</text>
+  <rect x="852" y="181" width="7" height="7" fill="#000"/><text x="868" y="189" font-size="13" fill="#222">SmoothQuant style scaling of activations</text>
+  <rect x="852" y="209" width="7" height="7" fill="#000"/><text x="868" y="217" font-size="13" fill="#222">Keep the 1% largest channels in FP16</text>
+  <rect x="852" y="237" width="7" height="7" fill="#000"/><text x="868" y="245" font-size="13" fill="#222">AWQ style search for the weights that matter</text>
+  <text x="850" y="312" font-size="15" font-weight="bold" fill="#000">Best W4A4 perplexity: 31.5</text>
+
+  <!-- bar chart -->
+  <line x1="40" y1="352" x2="1160" y2="352" stroke="#ccc"/>
+  <text x="40" y="382" font-size="16" font-weight="bold" fill="#000">Perplexity on WikiText-2 test (lower is better, log scale, axis starts at 20)</text>
+
+  <g font-size="13" fill="#222" text-anchor="end">
+    <text x="395" y="414">FP16 reference</text>
+    <text x="395" y="449">W4A16, groups of 128, AWQ style</text>
+    <text x="395" y="484">W4A4, all tricks combined</text>
+    <text x="395" y="519">W4A4, naive rounding</text>
+  </g>
+  <rect x="405" y="398" width="37" height="22" fill="#111" stroke="#000"/>
+  <rect x="405" y="433" width="44" height="22" fill="#444" stroke="#000"/>
+  <rect x="405" y="468" width="51" height="22" fill="#777" stroke="#000"/>
+  <rect x="405" y="503" width="619" height="22" fill="#ddd" stroke="#000"/>
+  <g font-size="13" font-weight="bold" fill="#000">
+    <text x="450" y="414">27.7</text>
+    <text x="457" y="449">29.5</text>
+    <text x="464" y="484">31.5</text>
+    <text x="1032" y="519">4,835</text>
+  </g>
+
+  <text x="40" y="553" font-size="11" fill="#666">Simulated (fake) quantization written from scratch in PyTorch. Single run, seed 0, WikiText-2 test split. Tricks combined: groups of 128, smoothing, 1% of channels in FP16.</text>
+</svg>

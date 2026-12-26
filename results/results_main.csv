@@ -1,0 +1,15 @@
+method,W bits,A bits,calibration,ppl wikitext,ppl geo,bits/weight,delta wikitext,delta geo
+FP16 reference,16,16,-,27.656,50.393,16.0,0.0,0.0
+W8A16 RTN per-channel,8,16,-,27.659,50.495,8.0,0.003,0.102
+W4A16 RTN per-channel,4,16,-,37.293,67.618,4.0,9.637,17.225
+W4A16 RTN g128,4,16,-,30.479,55.56,4.25,2.823,5.167
+W3A16 RTN g128,3,16,-,51.232,88.286,3.25,23.576,37.893
+W8A8 per-channel / per-token,8,8,-,27.829,50.568,8.0,0.173,0.175
+W4A8 g128,4,8,-,30.298,54.938,4.25,2.642,4.545
+W4A4 g128 (naive RTN),4,4,-,4834.753,6870.153,4.25,4807.097,6819.76
+W4A4 g128 + smoothing (alpha=0.5),4,4,wikitext,64.248,117.382,4.25,36.592,66.989
+W4A4 g128 + smoothing (alpha=0.8),4,4,wikitext,41.046,71.257,4.25,13.39,20.864
+W4A4 g128 + 1% FP16 channels (no smoothing),4,4,wikitext,31.995,57.963,4.37,4.339,7.57
+W4A4 g128 + smoothing + 1% FP16 channels,4,4,wikitext,31.508,56.667,4.37,3.852,6.274
+W4A4 g128 + smoothing + 2% FP16 channels,4,4,wikitext,31.139,56.04,4.49,3.483,5.647
+W4A16 g128 AWQ-style,4,16,wikitext,29.475,53.714,4.25,1.819,3.321
