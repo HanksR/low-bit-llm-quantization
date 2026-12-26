@@ -4,9 +4,14 @@
 
 Simulated post-training quantization of `facebook/opt-125m` at 8, 4 and 3 bits, written from scratch in PyTorch. The study separates the cost of quantizing weights from the cost of quantizing activations, localizes the failure of 4-bit activations to specific layer inputs, compares two mitigations and an AWQ-style scale search, and tests whether the calibration domain matters.
 
-[Open the notebook in Colab](https://colab.research.google.com/github/HanksR/low-bit-llm-quantization/blob/main/notebooks/01_low_bit_quantization_opt125m.ipynb)
+| Notebook | Topic | Colab |
+|---|---|---|
+| 01 | Weight and activation quantization, mitigations, calibration domain | [open](https://colab.research.google.com/github/HanksR/low-bit-llm-quantization/blob/main/notebooks/01_low_bit_quantization_opt125m.ipynb) |
+| 02 | Channel reordering and sensitivity-guided mixed precision | [open](https://colab.research.google.com/github/HanksR/low-bit-llm-quantization/blob/main/notebooks/02_channel_reordering_and_mixed_precision.ipynb) |
 
-## Research questions
+Notebook 02 is self-contained and extends notebook 01; its description is in the section "Notebook 02" below.
+
+## Research questions (notebook 01)
 
 1. **RQ1.** How does perplexity degrade with weight bit-width and group size when only weights are quantized?
 2. **RQ2.** Which layer inputs make W4A4 fail, and is the failure explained by channel-wise activation outliers?
@@ -69,9 +74,18 @@ The current notebook adds the following. They were checked end to end in a reduc
 
 All of them write CSV files to `results/`.
 
+## Notebook 02: channel reordering and sensitivity-guided mixed precision
+
+Status: implemented and smoke-tested in a reduced run. **No results are reported yet**; they will be added after a full run, and the README will be updated then.
+
+- **RQ-A (reordering).** Grouped quantization gives one scale to each block of consecutive channels, so one large channel inflates the step of its whole block. Does grouping channels by calibration activation magnitude (sorted groups) beat grouping by position at the same bit-width and group size? The study covers activations and weights separately, three group sizes, and whether a permutation estimated on WikiText-2 transfers to geoscience text. A mechanistic diagnostic compares activation MSE with and without sorting, and the permutation is re-estimated over several calibration seeds. This question is my own; it is related to RPTQ (Yuan et al., 2023), so the work is a small-scale replication and extension, not a new method.
+- **RQ-B (allocation).** Each layer type is quantized alone to measure its perplexity cost. Extra bits are then given to layer types in order of sensitivity per unit cost, and the result is compared against random allocation orders and uniform bit-widths at the same average bit-width, producing bits-versus-perplexity curves with a Pareto frontier. The method does not assume which layer is the weak point; the sensitivity measurement decides.
+
+Tests built into the notebook check that the layer wrapper is the identity at 16 bits, that per-row and per-token quantization do not depend on channel order, and that the new wrapper reproduces the RTN baseline of notebook 01 exactly.
+
 ## Reproduce
 
-**Google Colab.** Open the notebook, choose a T4 GPU and run all cells. `QUICK = True` in the configuration cell runs a reduced protocol for smoke testing only. The first full run took about 10 minutes on the laptop GPU above; the revised notebook repeats calibration over seeds and adds the localization study, so it takes longer. Timings on a T4 have not been measured.
+**Google Colab.** Open a notebook, choose a T4 GPU and run all cells. `QUICK = True` in the configuration cell runs a reduced protocol for smoke testing only. The first full run took about 10 minutes on the laptop GPU above; the revised notebook repeats calibration over seeds and adds the localization study, so it takes longer. Timings on a T4 have not been measured.
 
 **Locally.** Python 3.10 or newer and a CUDA GPU with about 6 GB free:
 
@@ -100,12 +114,14 @@ Seeds, library versions and the GPU name are written to `results/run_info.json`.
 - Xiao et al., *SmoothQuant*, arXiv:2211.10438
 - Lin et al., *AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration*, arXiv:2306.00978
 - Frantar et al., *GPTQ*, arXiv:2210.17323
+- Yuan et al., *RPTQ: Reorder-based Post-training Quantization for Large Language Models*, arXiv:2304.01089
+- Dong et al., *HAWQ: Hessian AWare Quantization of Neural Networks with Mixed-Precision*, arXiv:1905.03696
 - Merity et al., *Pointer Sentinel Mixture Models* (WikiText), arXiv:1609.07843
 
 ## Layout
 
 ```
-notebooks/   the study, one self-contained notebook
+notebooks/   01 quantization study, 02 reordering and mixed precision (both self-contained)
 results/     tables and figures from the first full run
 docs/        the overview image
 ```
